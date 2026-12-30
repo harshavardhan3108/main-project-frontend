@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { apiService, setUnauthorizedHandler } from '../services/api'
+import { api, setUnauthorizedHandler } from '../services/api'
 import { AUTH_CHANGE_EVENT, storageService } from '../services/storage'
 
 const AuthContext = createContext(null)
@@ -21,26 +21,18 @@ export function AuthProvider({ children }) {
     }, [])
 
     useEffect(() => {
-        if (!storageService.getToken()) {
-            return
-        }
+        if (!storageService.getToken()) return
         let cancelled = false
-        apiService
-            .getMe()
+        api.auth
+            .me()
             .then((user) => {
-                if (!cancelled) {
-                    storageService.updateUser(user)
-                }
+                if (!cancelled) storageService.updateUser(user)
             })
             .catch(() => {
-                if (!cancelled) {
-                    storageService.clearAuth()
-                }
+                if (!cancelled) storageService.clearAuth()
             })
             .finally(() => {
-                if (!cancelled) {
-                    setChecking(false)
-                }
+                if (!cancelled) setChecking(false)
             })
         return () => {
             cancelled = true
@@ -48,29 +40,27 @@ export function AuthProvider({ children }) {
     }, [])
 
     const login = useCallback(async (credentials) => {
-        const data = await apiService.login(credentials)
-        setSession(storageService.getAuth())
-        return data
-    }, [])
-
-    const signup = useCallback(async (payload) => {
-        const data = await apiService.signup(payload)
+        const data = await api.auth.login(credentials)
         setSession(storageService.getAuth())
         return data
     }, [])
 
     const logout = useCallback(async () => {
-        await apiService.logout()
+        await api.auth.logout()
         setSession(null)
     }, [])
+
+    const role = (session?.role || session?.user?.role || '').toUpperCase()
 
     const value = {
         user: session?.user || null,
         token: session?.token || null,
+        role,
+        isAdmin: role === 'ADMIN',
+        isStaff: role === 'STAFF' || role === 'ADMIN',
         isAuthenticated: Boolean(session?.token),
         checking,
         login,
-        signup,
         logout,
     }
 

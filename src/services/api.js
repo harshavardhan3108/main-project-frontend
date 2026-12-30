@@ -2,7 +2,6 @@ import { API_CONFIG } from '../constants'
 import { storageService } from './storage'
 
 const BASE_URL = API_CONFIG.BASE_URL
-const ENDPOINTS = API_CONFIG.ENDPOINTS
 
 let unauthorizedHandler = null
 export const setUnauthorizedHandler = (handler) => {
@@ -11,13 +10,9 @@ export const setUnauthorizedHandler = (handler) => {
 
 const getAuthHeaders = (includeJson = true) => {
     const headers = {}
-    if (includeJson) {
-        headers['Content-Type'] = 'application/json'
-    }
+    if (includeJson) headers['Content-Type'] = 'application/json'
     const token = storageService.getToken()
-    if (token) {
-        headers['Authorization'] = `Bearer ${token}`
-    }
+    if (token) headers['Authorization'] = `Bearer ${token}`
     return headers
 }
 
@@ -30,21 +25,14 @@ const parseResponseJson = async (response) => {
     return text ? JSON.parse(text) : {}
 }
 
-/**
- * Shared fetch wrapper modeled after medi247-ui's backendFetch:
- * - Adds X-Client header and Authorization Bearer token automatically
- * - Enforces request timeouts via AbortController
- * - Guards against unexpected HTML error pages
- * - Calls unauthorizedHandler on 401 for protected endpoints
- */
 const apiFetch = async (path, options = {}) => {
     const url = `${BASE_URL}${path}`
     const method = String(options.method || 'GET').toUpperCase()
-    const timeoutMs = method === 'GET' || method === 'HEAD' ? 25000 : 45000
+    const timeoutMs = method === 'GET' || method === 'HEAD' ? 20000 : 35000
 
     const headers = new Headers(options.headers || getAuthHeaders(options.body !== undefined))
     if (!headers.has('X-Client')) {
-        headers.set('X-Client', 'template-frontend')
+        headers.set('X-Client', 'scandine-ui')
     }
 
     const controller = new AbortController()
@@ -52,19 +40,12 @@ const apiFetch = async (path, options = {}) => {
 
     let response
     try {
-        response = await fetch(url, {
-            ...options,
-            headers,
-            signal: controller.signal,
-        })
+        response = await fetch(url, { ...options, headers, signal: controller.signal })
     } catch (err) {
         if (err?.name === 'AbortError') {
             throw new Error('Request timed out. Please verify the backend is running.')
         }
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            throw new Error('You appear to be offline.')
-        }
-        throw new Error('Unable to reach backend server. Make sure it is running on port 8095.')
+        throw new Error('Unable to reach ScanDine backend. Make sure it is running on port 8095.')
     } finally {
         clearTimeout(timeoutId)
     }
@@ -75,9 +56,7 @@ const apiFetch = async (path, options = {}) => {
         const isAuthCall = path.startsWith('/auth/login') || path.startsWith('/auth/signup')
         if (!isAuthCall && headers.has('Authorization')) {
             storageService.clearAuth()
-            if (typeof unauthorizedHandler === 'function') {
-                unauthorizedHandler()
-            }
+            if (typeof unauthorizedHandler === 'function') unauthorizedHandler()
         }
     }
 
@@ -89,69 +68,97 @@ const apiFetch = async (path, options = {}) => {
     return data
 }
 
-export const apiService = {
-    // Health & Database connectivity
-    getHealth: async () => apiFetch(ENDPOINTS.HEALTH, { headers: getAuthHeaders(false) }),
+export const api = {
+    health: () => apiFetch('/health', { headers: {} }),
 
-    // Auth
-    signup: async ({ name, email, password }) => {
-        const data = await apiFetch(ENDPOINTS.SIGNUP, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, email, password }),
-        })
-        if (data.token) {
-            storageService.setAuth({ token: data.token, user: data.user, role: data.role })
-        }
-        return data
+    auth: {
+        login: async ({ email, password }) => {
+            const data = await apiFetch('/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: email, password }),
+            })
+            if (data.token) {
+                storageService.setAuth({ token: data.token, user: data.user, role: data.role })
+            }
+            return data
+        },
+        me: () => apiFetch('/auth/me'),
+        logout: async () => {
+            try {
+                await apiFetch('/auth/logout', { method: 'POST' })
+            } catch {
+                // always clear local session
+            } finally {
+                storageService.clearAuth()
+            }
+        },
     },
 
-    login: async ({ email, password }) => {
-        const data = await apiFetch(ENDPOINTS.LOGIN, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: email, password }),
-        })
-        if (data.token) {
-            storageService.setAuth({ token: data.token, user: data.user, role: data.role })
-        }
-        return data
+    pub: {
+        getMenu: () => apiFetch('/public/menu', { headers: {} }),
+        getTables: () => apiFetch('/public/tables', { headers: {} }),
+        getTablePage: (qrToken) => apiFetch(`/public/tables/${encodeURIComponent(qrToken)}`, { headers: {} }),
+        getTableSession: (qrToken) =>
+            apiFetch(`/public/tables/${encodeURIComponent(qrToken)}/session`, { headers: {} }),
+        placeOrder: (qrToken, payload) =>
+            apiFetch(`/public/tables/${encodeURIComponent(qrToken)}/orders`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }),
     },
 
-    getMe: async () => apiFetch(ENDPOINTS.ME),
-
-    logout: async () => {
-        try {
-            await apiFetch(ENDPOINTS.LOGOUT, { method: 'POST' })
-        } catch {
-            // always clear local session even if backend is unreachable
-        } finally {
-            storageService.clearAuth()
-        }
+    staff: {
+        getActiveOrders: () => apiFetch('/staff/orders/active'),
+        getAllOrders: () => apiFetch('/staff/orders'),
+        updateOrderStatus: (id, status) =>
+            apiFetch(`/staff/orders/${id}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status }),
+            }),
+        getTables: () => apiFetch('/staff/tables'),
+        getBill: (sessionId) => apiFetch(`/staff/sessions/${sessionId}/bill`),
+        paySession: (sessionId) => apiFetch(`/staff/sessions/${sessionId}/pay`, { method: 'POST' }),
     },
 
-    // Sample CRUD connected to database
-    getItems: async () => apiFetch(ENDPOINTS.ITEMS),
+    admin: {
+        getCategories: () => apiFetch('/admin/categories'),
+        createCategory: (payload) =>
+            apiFetch('/admin/categories', { method: 'POST', body: JSON.stringify(payload) }),
+        updateCategory: (id, payload) =>
+            apiFetch(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+        deleteCategory: (id) => apiFetch(`/admin/categories/${id}`, { method: 'DELETE' }),
 
-    createItem: async ({ title, description }) =>
-        apiFetch(ENDPOINTS.ITEMS, {
-            method: 'POST',
-            body: JSON.stringify({ title, description, completed: false }),
-        }),
+        getMenuItems: () => apiFetch('/admin/menu-items'),
+        createMenuItem: (payload) =>
+            apiFetch('/admin/menu-items', { method: 'POST', body: JSON.stringify(payload) }),
+        updateMenuItem: (id, payload) =>
+            apiFetch(`/admin/menu-items/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+        setAvailability: (id, available) =>
+            apiFetch(`/admin/menu-items/${id}/availability`, {
+                method: 'PATCH',
+                body: JSON.stringify({ available }),
+            }),
+        deleteMenuItem: (id) => apiFetch(`/admin/menu-items/${id}`, { method: 'DELETE' }),
 
-    updateItem: async (id, { title, description, completed }) =>
-        apiFetch(`${ENDPOINTS.ITEMS}/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ title, description, completed }),
-        }),
+        getTables: () => apiFetch('/admin/tables'),
+        createTable: (payload) =>
+            apiFetch('/admin/tables', { method: 'POST', body: JSON.stringify(payload) }),
+        updateTable: (id, payload) =>
+            apiFetch(`/admin/tables/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+        regenerateQr: (id) => apiFetch(`/admin/tables/${id}/regenerate-qr`, { method: 'POST' }),
+        deleteTable: (id) => apiFetch(`/admin/tables/${id}`, { method: 'DELETE' }),
 
-    toggleItem: async (id) =>
-        apiFetch(`${ENDPOINTS.ITEMS}/${id}/toggle`, {
-            method: 'PATCH',
-        }),
+        getStaff: () => apiFetch('/admin/staff'),
+        createStaff: (payload) =>
+            apiFetch('/admin/staff', { method: 'POST', body: JSON.stringify(payload) }),
+        deleteStaff: (id) => apiFetch(`/admin/staff/${id}`, { method: 'DELETE' }),
 
-    deleteItem: async (id) =>
-        apiFetch(`${ENDPOINTS.ITEMS}/${id}`, {
-            method: 'DELETE',
-        }),
+        getSettings: () => apiFetch('/admin/settings'),
+        updateSettings: (payload) =>
+            apiFetch('/admin/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+
+        getAnalytics: (days = 7) => apiFetch(`/admin/analytics?days=${days}`),
+    },
 }
