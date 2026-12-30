@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { resolveImageUrl } from '../constants'
 
 const CartContext = createContext(null)
 
@@ -47,7 +48,7 @@ export function CartProvider({ children }) {
                     name: dish.name,
                     price: Number(dish.price),
                     veg: dish.veg,
-                    imageUrl: dish.imageUrl,
+                    imageUrl: resolveImageUrl(dish.imageUrl),
                     quantity: 1,
                 },
             ]

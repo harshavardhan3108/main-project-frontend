@@ -12,7 +12,7 @@ import {
     UtensilsCrossed,
     X,
 } from 'lucide-react'
-import { formatMoney } from '../constants'
+import { formatMoney, resolveImageUrl } from '../constants'
 import { useCart } from '../context/CartContext'
 import { api } from '../services/api'
 import Tilt3DCard from './3d/Tilt3DCard'
@@ -330,7 +330,7 @@ export default function MenuExperience({
                                         <div className="relative h-52 w-full overflow-hidden bg-stone-100">
                                             {dish.imageUrl ? (
                                                 <img
-                                                    src={dish.imageUrl}
+                                                    src={resolveImageUrl(dish.imageUrl)}
                                                     alt={dish.name}
                                                     loading="lazy"
                                                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

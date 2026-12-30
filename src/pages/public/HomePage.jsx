@@ -25,7 +25,7 @@ import BlurReveal from '../../components/3d/BlurReveal'
 import LookCloserLoupe from '../../components/3d/LookCloserLoupe'
 import Tilt3DCard from '../../components/3d/Tilt3DCard'
 import VegDot from '../../components/VegDot'
-import { formatMoney } from '../../constants'
+import { formatMoney, resolveImageUrl } from '../../constants'
 import { useCart } from '../../context/CartContext'
 import { api } from '../../services/api'
 
@@ -217,7 +217,14 @@ export default function HomePage() {
     }, [])
 
     const allDishes = useMemo(
-        () => categories.flatMap((c) => (c.items || []).map((i) => ({ ...i, categoryName: c.name }))),
+        () =>
+            categories.flatMap((c) =>
+                (c.items || []).map((i) => ({
+                    ...i,
+                    imageUrl: resolveImageUrl(i.imageUrl),
+                    categoryName: c.name,
+                })),
+            ),
         [categories],
     )
 
@@ -290,7 +297,10 @@ export default function HomePage() {
                         id: cat.id,
                         name: cat.name,
                         accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
-                        dish: featured,
+                        dish: {
+                            ...featured,
+                            imageUrl: resolveImageUrl(featured.imageUrl),
+                        },
                     }
                 }),
         [categories],

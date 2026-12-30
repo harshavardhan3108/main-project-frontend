@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ImagePlus, Link2, Loader2, Plus, Trash2, Upload, X } from 'lucide-react'
 import AdminLayout from '../../components/AdminLayout'
 import VegDot from '../../components/VegDot'
-import { formatMoney } from '../../constants'
+import { formatMoney, resolveImageUrl } from '../../constants'
 import { api } from '../../services/api'
 
 const EMPTY_ITEM = {
@@ -16,7 +16,54 @@ const EMPTY_ITEM = {
     prepTimeMinutes: 15,
 }
 
+/**
+ * Resizes and compresses large photos on the client so uploads are fast
+ * and stay lightweight in PostgreSQL (typically 80-150 KB per dish photo).
+ */
+async function compressImageFile(file) {
+    if (file.type === 'image/gif' || file.size < 250 * 1024) {
+        return file
+    }
+    return new Promise((resolve) => {
+        const img = new Image()
+        const objectUrl = URL.createObjectURL(file)
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl)
+            const maxDim = 1000
+            let { width, height } = img
+            if (width > maxDim || height > maxDim) {
+                const ratio = Math.min(maxDim / width, maxDim / height)
+                width = Math.round(width * ratio)
+                height = Math.round(height * ratio)
+            }
+            const canvas = document.createElement('canvas')
+            canvas.width = width
+            canvas.height = height
+            const ctx = canvas.getContext('2d')
+            ctx.drawImage(img, 0, 0, width, height)
+            canvas.toBlob(
+                (blob) => {
+                    if (!blob || blob.size >= file.size) {
+                        resolve(file)
+                        return
+                    }
+                    const baseName = file.name.replace(/\.[^.]+$/, '') || 'dish'
+                    resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }))
+                },
+                'image/jpeg',
+                0.82,
+            )
+        }
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl)
+            resolve(file)
+        }
+        img.src = objectUrl
+    })
+}
+
 export default function MenuManagePage() {
+    const fileInputRef = useRef(null)
     const [categories, setCategories] = useState([])
     const [items, setItems] = useState([])
     const [loading, setLoading] = useState(true)
@@ -24,6 +71,8 @@ export default function MenuManagePage() {
 
     const [catName, setCatName] = useState('')
     const [form, setForm] = useState(EMPTY_ITEM)
+    const [imageMode, setImageMode] = useState('upload') // upload | url
+    const [uploading, setUploading] = useState(false)
     const [saving, setSaving] = useState(false)
 
     const loadAll = async () => {
@@ -66,6 +115,32 @@ export default function MenuManagePage() {
             cancelled = true
         }
     }, [])
+
+    const handleFileSelect = async (e) => {
+        const file = e.target.files?.[0]
+        if (!file) return
+        if (!file.type.startsWith('image/')) {
+            setError('Please select a valid image file (JPEG, PNG, WebP, or GIF).')
+            return
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            setError('Please choose an image smaller than 10 MB.')
+            return
+        }
+
+        setUploading(true)
+        setError('')
+        try {
+            const compressed = await compressImageFile(file)
+            const uploaded = await api.admin.uploadImage(compressed)
+            setForm((prev) => ({ ...prev, imageUrl: uploaded.url }))
+        } catch (err) {
+            setError(err.message || 'Image upload failed.')
+        } finally {
+            setUploading(false)
+            if (fileInputRef.current) fileInputRef.current.value = ''
+        }
+    }
 
     const handleAddCategory = async (e) => {
         e.preventDefault()
@@ -126,7 +201,7 @@ export default function MenuManagePage() {
     return (
         <AdminLayout
             title="Menu Management"
-            subtitle="Add categories, create dishes, and instantly toggle Sold Out items."
+            subtitle="Add categories, upload dish photos, and instantly toggle Sold Out items."
         >
             {error && (
                 <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
@@ -215,13 +290,97 @@ export default function MenuManagePage() {
                                 className="rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-amber-500"
                             />
                         </div>
-                        <input
-                            type="url"
-                            value={form.imageUrl}
-                            onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                            placeholder="Image URL (optional)"
-                            className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-amber-500"
-                        />
+
+                        {/* Dish Image Upload OR URL Toggle */}
+                        <div className="space-y-2 rounded-xl border border-stone-200 bg-stone-50/70 p-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-stone-700">Dish Photo</span>
+                                <div className="inline-flex rounded-lg bg-white p-0.5 border border-stone-200 text-[11px] font-bold">
+                                    <button
+                                        type="button"
+                                        onClick={() => setImageMode('upload')}
+                                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 cursor-pointer ${
+                                            imageMode === 'upload'
+                                                ? 'bg-stone-900 text-white'
+                                                : 'text-stone-600 hover:text-stone-900'
+                                        }`}
+                                    >
+                                        <Upload className="h-3 w-3" />
+                                        Upload
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setImageMode('url')}
+                                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 cursor-pointer ${
+                                            imageMode === 'url'
+                                                ? 'bg-stone-900 text-white'
+                                                : 'text-stone-600 hover:text-stone-900'
+                                        }`}
+                                    >
+                                        <Link2 className="h-3 w-3" />
+                                        URL
+                                    </button>
+                                </div>
+                            </div>
+
+                            {imageMode === 'upload' ? (
+                                <div>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
+                                        onChange={handleFileSelect}
+                                        className="hidden"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={uploading}
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-amber-300 bg-white px-3 py-4 text-xs font-bold text-stone-700 hover:border-orange-500 hover:bg-amber-50 transition-colors cursor-pointer disabled:opacity-60"
+                                    >
+                                        {uploading ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 animate-spin text-orange-600" />
+                                                Uploading photo...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ImagePlus className="h-4 w-4 text-orange-600" />
+                                                Choose Dish Image (JPG, PNG, WebP)
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            ) : (
+                                <input
+                                    type="url"
+                                    value={form.imageUrl}
+                                    onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                                    placeholder="https://example.com/dish.jpg"
+                                    className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+                                />
+                            )}
+
+                            {/* Live Image Preview */}
+                            {form.imageUrl && (
+                                <div className="relative overflow-hidden rounded-xl border border-stone-200 bg-white">
+                                    <img
+                                        src={resolveImageUrl(form.imageUrl)}
+                                        alt="Dish preview"
+                                        className="h-32 w-full object-cover"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                                        title="Remove photo"
+                                        className="absolute right-2 top-2 rounded-full bg-black/65 p-1 text-white hover:bg-rose-600 cursor-pointer"
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
                         <div className="flex items-center gap-4 text-xs font-semibold text-stone-700">
                             <label className="inline-flex items-center gap-1.5 cursor-pointer">
                                 <input
@@ -242,10 +401,10 @@ export default function MenuManagePage() {
                         </div>
                         <button
                             type="submit"
-                            disabled={saving}
+                            disabled={saving || uploading}
                             className="btn-amber w-full rounded-xl py-2.5 text-sm font-bold cursor-pointer"
                         >
-                            {saving ? 'Saving...' : 'Add Dish to Menu'}
+                            {saving ? 'Saving...' : uploading ? 'Wait for Upload...' : 'Add Dish to Menu'}
                         </button>
                     </form>
                 </div>
@@ -266,7 +425,7 @@ export default function MenuManagePage() {
                                         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-stone-100">
                                             {item.imageUrl && (
                                                 <img
-                                                    src={item.imageUrl}
+                                                    src={resolveImageUrl(item.imageUrl)}
                                                     alt={item.name}
                                                     className="h-full w-full object-cover"
                                                 />

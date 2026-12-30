@@ -131,6 +131,15 @@ export const api = {
         deleteCategory: (id) => apiFetch(`/admin/categories/${id}`, { method: 'DELETE' }),
 
         getMenuItems: () => apiFetch('/admin/menu-items'),
+        uploadImage: (file) => {
+            const formData = new FormData()
+            formData.append('file', file)
+            return apiFetch('/admin/images', {
+                method: 'POST',
+                headers: getAuthHeaders(false),
+                body: formData,
+            })
+        },
         createMenuItem: (payload) =>
             apiFetch('/admin/menu-items', { method: 'POST', body: JSON.stringify(payload) }),
         updateMenuItem: (id, payload) =>
