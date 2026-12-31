@@ -36,14 +36,18 @@ const HERO_THEMES = [
         label: 'BIRYANI',
         word: 'BIRYANI',
         match: 'Hyderabadi Dum Biryani',
-        subLabel: 'Clay pot · Saffron basmati, slow-cooked spices',
-        bg: '#ef7b13',
-        pillAccent: '#ef7b13',
-        tagline: 'Slow-cooked saffron basmati in a sealed clay pot with mint raita.',
+        subLabel: 'Clay-pot saffron basmati · slow-cooked with mint raita',
+        bg: '#c84b0f',
+        gradient:
+            'radial-gradient(circle at 55% 46%, #ee7a16 0%, #c94c0f 52%, #922c07 100%)',
+        pillAccent: '#f28b20',
+        tagline: 'Slow-cooked saffron basmati, clay-pot sealed.',
         fallbackPrice: 369,
+        cutoutImg: '/hero-biryani.png',
         fallbackImg:
             'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=85',
-        chips: ['Saffron Rice', 'Clay Pot'],
+        hasSteam: true,
+        cutoutClass: 'scale-[1.08] sm:scale-[1.12]',
     },
     {
         key: 'starter',
@@ -51,14 +55,18 @@ const HERO_THEMES = [
         label: 'STARTER',
         word: 'STARTER',
         match: 'Charred Paneer Tikka',
-        subLabel: 'Tandoor · Smoky spices, crisp peppers & mint',
-        bg: '#d9381e',
-        pillAccent: '#d9381e',
-        tagline: 'Clay-oven roasted spiced cottage cheese with crisp peppers & mint chutney.',
+        subLabel: 'Tandoor-roasted cottage cheese · crisp peppers & mint',
+        bg: '#b52710',
+        gradient:
+            'radial-gradient(circle at 55% 46%, #e74b24 0%, #b62810 54%, #791507 100%)',
+        pillAccent: '#ef532c',
+        tagline: 'Smoky tandoor spices, sizzling cast-iron plate.',
         fallbackPrice: 299,
+        cutoutImg: '/hero-starter.png',
         fallbackImg:
             'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=1000&q=85',
-        chips: ['Char-Grilled', 'Mint Chutney'],
+        hasSteam: true,
+        cutoutClass: 'scale-[1.06] sm:scale-[1.1]',
     },
     {
         key: 'drink',
@@ -66,14 +74,85 @@ const HERO_THEMES = [
         label: 'COLD DRINK',
         word: 'COOLER',
         match: 'Mango Passion Cooler',
-        subLabel: 'Chilled · Alphonso mango, fizz & fresh mint',
-        bg: '#7bc114',
-        pillAccent: '#7bc114',
-        tagline: 'Chilled Alphonso mango puree, passionfruit, sparkling soda & mint.',
+        subLabel: 'Chilled Alphonso mango · passionfruit fizz & fresh mint',
+        bg: '#5b980b',
+        gradient:
+            'radial-gradient(circle at 55% 46%, #8fd622 0%, #5b980b 55%, #376203 100%)',
+        pillAccent: '#84cc16',
+        tagline: 'Alphonso mango puree, sparkling soda & crushed ice.',
         fallbackPrice: 149,
+        cutoutImg: '/hero-cooler.png',
         fallbackImg:
             'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=1000&q=85',
-        chips: ['Alphonso Mango', 'Ice Chilled'],
+        hasSteam: false,
+        cutoutClass: 'scale-[1.02] sm:scale-[1.06]',
+    },
+]
+
+const FALLBACK_RULER_DISHES = [
+    {
+        id: 'fb-cooler',
+        name: 'Mango Passion Cooler',
+        description: 'Chilled Alphonso mango puree, passionfruit, sparkling soda & fresh mint.',
+        price: 149,
+        veg: true,
+        bestSeller: false,
+        imageUrl: '/hero-cooler.png',
+        isCutout: true,
+        categoryName: 'Drinks',
+    },
+    {
+        id: 'fb-starter',
+        name: 'Charred Paneer Tikka',
+        description: 'Clay-oven roasted spiced cottage cheese with crisp peppers & mint chutney.',
+        price: 299,
+        veg: true,
+        bestSeller: true,
+        imageUrl: '/hero-starter.png',
+        isCutout: true,
+        categoryName: 'Starters',
+    },
+    {
+        id: 'fb-biryani',
+        name: 'Hyderabadi Dum Biryani',
+        description: 'Slow-cooked saffron basmati sealed in a clay pot with mint raita.',
+        price: 369,
+        veg: false,
+        bestSeller: true,
+        imageUrl: '/hero-biryani.png',
+        isCutout: true,
+        categoryName: 'Mains',
+    },
+]
+
+const FALLBACK_TRAY_ITEMS = [
+    {
+        id: 'fb-tray-starter',
+        name: 'Charred Paneer Tikka',
+        description: 'Clay-oven roasted spiced cottage cheese with crisp peppers.',
+        price: 299,
+        veg: true,
+        imageUrl: '/hero-starter.png',
+        categoryName: 'Starters',
+    },
+    {
+        id: 'fb-tray-drink',
+        name: 'Mango Passion Cooler',
+        description: 'Chilled Alphonso mango, passionfruit fizz & fresh mint.',
+        price: 149,
+        veg: true,
+        imageUrl: '/hero-cooler.png',
+        categoryName: 'Drinks',
+    },
+    {
+        id: 'fb-tray-biryani',
+        name: 'Crispy Chilli Corn',
+        description: 'Golden sweet corn tossed with garlic, spring onion & smoky chilli glaze.',
+        price: 219,
+        veg: true,
+        imageUrl:
+            'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=900&q=80',
+        categoryName: 'Starters',
     },
 ]
 
@@ -190,17 +269,24 @@ export default function HomePage() {
     const [tablePickerOpen, setTablePickerOpen] = useState(false)
     const [newsletterEmail, setNewsletterEmail] = useState('')
     const [subscribed, setSubscribed] = useState(false)
+    const [isScrolled, setIsScrolled] = useState(false)
 
     // Mouse-tracking 3D tilt for the hero food stage
     const heroStageRef = useRef(null)
     const mX = useMotionValue(0)
     const mY = useMotionValue(0)
-    const heroRotateY = useSpring(useTransform(mX, [-0.5, 0.5], [-16, 16]), { stiffness: 150, damping: 18 })
-    const heroRotateX = useSpring(useTransform(mY, [-0.5, 0.5], [14, -14]), { stiffness: 150, damping: 18 })
-    const garnishX = useSpring(useTransform(mX, [-0.5, 0.5], [26, -26]), { stiffness: 100, damping: 20 })
-    const garnishY = useSpring(useTransform(mY, [-0.5, 0.5], [22, -22]), { stiffness: 100, damping: 20 })
-    const garnishXInv = useTransform(garnishX, (v) => -v * 1.2)
-    const garnishYInv = useTransform(garnishY, (v) => -v)
+    const heroRotateY = useSpring(useTransform(mX, [-0.5, 0.5], [-14, 14]), { stiffness: 150, damping: 18 })
+    const heroRotateX = useSpring(useTransform(mY, [-0.5, 0.5], [10, -10]), { stiffness: 150, damping: 18 })
+    const dishShiftX = useSpring(useTransform(mX, [-0.5, 0.5], [-18, 18]), { stiffness: 110, damping: 20 })
+    const dishShiftY = useSpring(useTransform(mY, [-0.5, 0.5], [-14, 14]), { stiffness: 110, damping: 20 })
+
+    // Track scroll so the top-left ScanDine logo keeps high contrast over cream/lime bands
+    useEffect(() => {
+        const onScroll = () => setIsScrolled(window.scrollY > Math.max(260, window.innerHeight * 0.72))
+        onScroll()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
 
     // Scroll-linked parallax refs
     const heroSectionRef = useRef(null)
@@ -223,31 +309,43 @@ export default function HomePage() {
 
     useEffect(() => {
         let cancelled = false
-        Promise.all([api.pub.getMenu(), api.pub.getTables()])
-            .then(([menuRes, tablesRes]) => {
-                if (cancelled) return
-                const nextCategories = Array.isArray(menuRes.categories) ? menuRes.categories : []
-                const nextTables = Array.isArray(tablesRes) ? tablesRes : []
-                setRestaurant(menuRes.restaurant)
-                setCategories(nextCategories)
-                setTables(nextTables)
-                try {
-                    localStorage.setItem(
-                        'scandine_public_menu_cache_v1',
-                        JSON.stringify({
-                            restaurant: menuRes.restaurant,
-                            categories: nextCategories,
-                            tables: nextTables,
-                            savedAt: Date.now(),
-                        }),
-                    )
-                } catch {
-                    // ignore quota errors
-                }
-            })
-            .catch(() => {})
+        let retryTimer = null
+
+        const fetchPublicData = (attempt = 0) => {
+            Promise.all([api.pub.getMenu(), api.pub.getTables()])
+                .then(([menuRes, tablesRes]) => {
+                    if (cancelled) return
+                    const nextCategories = Array.isArray(menuRes.categories) ? menuRes.categories : []
+                    const nextTables = Array.isArray(tablesRes) ? tablesRes : []
+                    setRestaurant(menuRes.restaurant)
+                    setCategories(nextCategories)
+                    setTables(nextTables)
+                    try {
+                        localStorage.setItem(
+                            'scandine_public_menu_cache_v1',
+                            JSON.stringify({
+                                restaurant: menuRes.restaurant,
+                                categories: nextCategories,
+                                tables: nextTables,
+                                savedAt: Date.now(),
+                            }),
+                        )
+                    } catch {
+                        // ignore quota errors
+                    }
+                })
+                .catch(() => {
+                    // Render free tier can take a moment to wake up — retry once automatically.
+                    if (!cancelled && attempt < 1) {
+                        retryTimer = setTimeout(() => fetchPublicData(attempt + 1), 2500)
+                    }
+                })
+        }
+
+        fetchPublicData(0)
         return () => {
             cancelled = true
+            if (retryTimer) clearTimeout(retryTimer)
         }
     }, [])
 
@@ -292,13 +390,18 @@ export default function HomePage() {
     const prevHero = heroSlides[prevHeroIdx]
     const nextHero = heroSlides[nextHeroIdx]
 
-    // 3 dishes for the height/price ruler section (ordered low -> tall)
+    // 3 dishes for the height/price ruler section (ordered low -> tall), with instant fallback
     const rulerDishes = useMemo(() => {
         const sorted = [...allDishes].sort((a, b) => Number(a.price) - Number(b.price))
         const picks = sorted.filter((d) => d.bestSeller)
-        const base = picks.length >= 3 ? picks.slice(0, 3) : sorted.slice(0, 3)
+        const base =
+            picks.length >= 3
+                ? picks.slice(0, 3)
+                : sorted.length >= 3
+                  ? sorted.slice(0, 3)
+                  : FALLBACK_RULER_DISHES
         const heights = ['9 CM', '11 CM', '13 CM']
-        const scales = [0.78, 0.94, 1.08]
+        const scales = [0.84, 0.96, 1.08]
         return base.map((d, i) => ({
             ...d,
             heightLabel: heights[i] || '11 CM',
@@ -307,12 +410,18 @@ export default function HomePage() {
         }))
     }, [allDishes])
 
-    // 3 sides/drinks/starters for the lime-green deli tray paper section
+    // 3 sides/drinks/starters for the lime-green deli tray paper section (never empty on cold start)
     const trayItems = useMemo(() => {
         const preferred = allDishes.filter((d) =>
             ['Starters', 'Drinks', 'Desserts'].includes(d.categoryName),
         )
-        return (preferred.length >= 3 ? preferred : allDishes).slice(0, 3)
+        const source =
+            preferred.length >= 3
+                ? preferred
+                : allDishes.length >= 3
+                  ? allDishes
+                  : FALLBACK_TRAY_ITEMS
+        return source.slice(0, 3)
     }, [allDishes])
 
     const activeHero = heroSlides[activeHeroIdx]
@@ -348,7 +457,7 @@ export default function HomePage() {
     }
 
     const handleQuickAdd = (dish, qty = 1) => {
-        if (!dish) {
+        if (!dish || String(dish.id).startsWith('fb-')) {
             navigate('/menu')
             return
         }
@@ -389,23 +498,36 @@ export default function HomePage() {
             {/* =============== FIXED FLOATING HEADER =============== */}
             <header className="fixed left-0 right-0 top-0 z-50 px-5 sm:px-8 lg:px-12 pt-4">
                 <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3">
-                    {/* Left Brand Logo */}
-                    <Link to="/" className="group flex items-center gap-2.5 drop-shadow-sm">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1a120d] text-amber-400 shadow-lg transition-transform group-hover:-rotate-6">
-                            <UtensilsCrossed className="h-5 w-5" />
+                    {/* Left Brand Logo — switches to a sleek espresso glass pill once scrolled */}
+                    <Link
+                        to="/"
+                        className={`group flex items-center gap-2.5 transition-all duration-300 ${
+                            isScrolled
+                                ? 'rounded-full bg-[#1a120d]/92 pl-2 pr-4 py-1.5 shadow-xl backdrop-blur-md border border-white/10'
+                                : 'py-1'
+                        }`}
+                    >
+                        <span
+                            className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform group-hover:-rotate-6 ${
+                                isScrolled
+                                    ? 'bg-amber-400 text-[#1a120d]'
+                                    : 'bg-white/15 text-amber-300 ring-1 ring-white/25 backdrop-blur-xs'
+                            }`}
+                        >
+                            <UtensilsCrossed className="h-4.5 w-4.5" />
                         </span>
                         <div className="leading-none">
-                            <span className="block font-brand italic text-2xl font-extrabold text-white tracking-tight [text-shadow:0_2px_10px_rgba(0,0,0,0.3)]">
+                            <span className="block font-brand italic text-xl sm:text-2xl font-extrabold text-white tracking-tight [text-shadow:0_2px_10px_rgba(0,0,0,0.28)]">
                                 {restaurant?.restaurantName || 'ScanDine'}
                             </span>
-                            <span className="block text-[9px] font-extrabold uppercase tracking-[0.22em] text-white/90 border-b border-white/70 pb-0.5">
+                            <span className="block text-[8.5px] font-extrabold uppercase tracking-[0.24em] text-amber-100/90">
                                 Scan • Fire • Serve
                             </span>
                         </div>
                     </Link>
 
                     {/* Center Floating Dark Pill Bar with Sliding Theme Switcher */}
-                    <nav className="hidden lg:flex items-center gap-1 rounded-full bg-[#1a120d]/95 p-1.5 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
+                    <nav className="hidden lg:flex items-center gap-1 rounded-full bg-[#1a120d]/95 p-1.5 text-xs font-bold text-white shadow-2xl backdrop-blur-md border border-white/10">
                         {heroSlides.map((slide, idx) => (
                             <button
                                 key={slide.key}
@@ -438,53 +560,56 @@ export default function HomePage() {
                         </Link>
                     </nav>
 
-                    {/* Right Floating Bag Pill with Live Dish Thumbnail */}
+                    {/* Right Floating Bag Pill with Dish Thumbnail */}
                     <Link
                         to="/menu"
-                        className="group inline-flex items-center gap-2 rounded-full bg-white pl-3.5 pr-1.5 py-1.5 text-[#1a120d] shadow-xl hover:-translate-y-0.5 transition-all font-extrabold text-xs"
+                        className="group inline-flex items-center gap-2 rounded-full bg-white pl-1.5 pr-4 py-1.5 text-[#1a120d] shadow-xl hover:-translate-y-0.5 transition-all font-extrabold text-xs border border-stone-200/80"
                     >
-                        <span>Your plate</span>
-                        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#1a120d] px-1.5 text-[11px] font-bold text-white">
-                            {cartCount}
+                        <img
+                            src={lastCartItem?.imageUrl || activeHero.fallbackImg}
+                            alt={lastCartItem?.name || 'Your plate'}
+                            className="h-7 w-7 rounded-full object-cover border border-amber-300 shadow-xs"
+                        />
+                        <span>
+                            Your plate <span className="text-stone-400 mx-0.5">•</span> {cartCount}
                         </span>
-                        {lastCartItem?.imageUrl ? (
-                            <img
-                                src={lastCartItem.imageUrl}
-                                alt={lastCartItem.name}
-                                className="h-7 w-7 rounded-full object-cover border border-amber-300"
-                            />
-                        ) : (
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-100 text-orange-600">
-                                <UtensilsCrossed className="h-3.5 w-3.5" />
-                            </span>
-                        )}
                     </Link>
                 </div>
             </header>
 
-            {/* =============== BAND 1: FULL-VIEWPORT INTERACTIVE CAROUSEL HERO =============== */}
-            <motion.section
+            {/* =============== BAND 1: FULL-BLEED TRANSPARENT CUTOUT HERO =============== */}
+            <section
                 ref={heroSectionRef}
-                animate={{ backgroundColor: activeHero.bg }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 onMouseMove={handleHeroMouseMove}
                 onMouseLeave={handleHeroMouseLeave}
-                className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-5 sm:px-8 lg:px-12 pb-8 pt-24 text-white"
+                style={{ backgroundColor: activeHero.bg }}
+                className="relative flex min-h-[96svh] w-full flex-col justify-between overflow-hidden px-5 sm:px-8 lg:px-12 pb-8 pt-20 sm:pt-22 text-white"
             >
-                {/* Radial depth vignette */}
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,255,255,0.22),transparent_60%)]" />
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(20,14,10,0.38),transparent_55%)]" />
+                {/* Smooth crossfading spiced radial gradients */}
+                {heroSlides.map((slide, idx) => (
+                    <motion.div
+                        key={`bg-${slide.key}`}
+                        aria-hidden="true"
+                        animate={{ opacity: idx === activeHeroIdx ? 1 : 0 }}
+                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ background: slide.gradient }}
+                        className="pointer-events-none absolute inset-0"
+                    />
+                ))}
+                {/* Subtle studio floor vignette */}
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_55%_55%,rgba(255,220,170,0.16),transparent_58%)]" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/28 to-transparent" />
 
-                {/* Center Stage: Full-Width Strayfoot-Style Switcher + Hero Dish + Peeking Neighbors */}
+                {/* Center Stage: Left Strayfoot Typography | Floating Cutout Dish | Peeking Next Cutout */}
                 <div
                     ref={heroStageRef}
                     style={{ perspective: '1300px' }}
-                    className="relative mx-auto flex w-full max-w-[1680px] flex-1 items-center justify-center my-2"
+                    className="relative mx-auto flex w-full max-w-[1680px] flex-1 items-center justify-center my-1"
                 >
                     {/* Strayfoot Left Vertical Hollow-Outline Category Switcher */}
-                    <div className="hidden lg:flex flex-col items-start gap-2.5 absolute left-0 top-1/2 -translate-y-1/2 z-30">
-                        <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.26em] text-white/80">
-                            Pick A Dish
+                    <div className="hidden lg:flex flex-col items-start gap-1.5 absolute left-0 top-1/2 -translate-y-1/2 z-30">
+                        <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.26em] text-amber-100/85">
+                            Signature Selection
                         </p>
                         {heroSlides.map((slide, idx) => {
                             const isActive = idx === activeHeroIdx
@@ -496,9 +621,9 @@ export default function HomePage() {
                                     className="text-left cursor-pointer group"
                                 >
                                     <span
-                                        className={`block font-display uppercase leading-[0.88] tracking-tight transition-all ${
+                                        className={`block font-display uppercase leading-[0.9] tracking-tight transition-all ${
                                             isActive
-                                                ? 'text-6xl xl:text-7xl text-white drop-shadow-md'
+                                                ? 'text-6xl xl:text-[84px] text-white [text-shadow:0_8px_24px_rgba(0,0,0,0.22)]'
                                                 : 'text-5xl xl:text-[54px] text-stroke-white group-hover:scale-[1.03]'
                                         }`}
                                     >
@@ -508,7 +633,7 @@ export default function HomePage() {
                                         <motion.p
                                             initial={{ opacity: 0, y: 6 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            className="mt-1.5 mb-2 max-w-[260px] text-sm font-medium text-white/90"
+                                            className="mt-2 mb-3 max-w-[270px] text-sm font-medium leading-snug text-amber-50/90"
                                         >
                                             {slide.subLabel}
                                         </motion.p>
@@ -518,174 +643,227 @@ export default function HomePage() {
                         })}
                     </div>
 
-                    {/* Blurred Peeking Previous Dish (Left Side — Clickable to Shift!) */}
+                    {/* Peeking Previous Cutout (Left Edge — Subtle) */}
                     <motion.button
                         type="button"
                         key={`prev-${prevHero.key}`}
                         onClick={() => setActiveHeroIdx(prevHeroIdx)}
-                        initial={{ opacity: 0, x: -40 }}
-                        animate={{ opacity: 0.45, x: 0 }}
-                        whileHover={{ opacity: 0.78, scale: 1.06 }}
-                        transition={{ duration: 0.5 }}
+                        initial={{ opacity: 0, x: -50 }}
+                        animate={{ opacity: 0.22, x: 0 }}
+                        whileHover={{ opacity: 0.65, scale: 1.05 }}
+                        transition={{ duration: 0.55 }}
                         aria-label={`Shift to ${prevHero.tab}`}
-                        className="hidden md:block absolute -left-20 lg:left-[21%] top-1/2 -translate-y-1/2 z-[5] h-48 w-48 lg:h-56 lg:w-56 overflow-hidden rounded-full blur-[5px] cursor-pointer shadow-2xl border-2 border-white/25"
+                        className="hidden xl:block absolute left-[17%] top-1/2 -translate-y-1/2 z-[4] w-44 h-44 cursor-pointer blur-[3px]"
                     >
-                        <img src={prevHero.imageUrl} alt={prevHero.tab} className="h-full w-full object-cover" />
+                        <img
+                            src={prevHero.cutoutImg}
+                            alt={prevHero.tab}
+                            className="h-full w-full object-contain drop-shadow-[0_24px_26px_rgba(0,0,0,0.4)]"
+                        />
                     </motion.button>
 
-                    {/* Blurred Peeking Next Dish (Right Edge — Clickable to Shift!) */}
+                    {/* Peeking Next Transparent Cutout (Right Edge — Clickable to Shift!) */}
                     <motion.button
                         type="button"
                         key={`next-${nextHero.key}`}
                         onClick={() => setActiveHeroIdx(nextHeroIdx)}
-                        initial={{ opacity: 0, x: 40 }}
-                        animate={{ opacity: 0.45, x: 0 }}
-                        whileHover={{ opacity: 0.78, scale: 1.06 }}
-                        transition={{ duration: 0.5 }}
+                        initial={{ opacity: 0, x: 60, scale: 0.92 }}
+                        animate={{ opacity: 0.92, x: 0, scale: 1 }}
+                        whileHover={{ opacity: 1, scale: 1.06, x: -16 }}
+                        transition={{ type: 'spring', stiffness: 170, damping: 20 }}
                         aria-label={`Shift to ${nextHero.tab}`}
-                        className="hidden md:block absolute -right-20 lg:-right-12 top-1/2 -translate-y-1/2 z-[5] h-52 w-52 lg:h-72 lg:w-72 overflow-hidden rounded-full blur-[5px] cursor-pointer shadow-2xl border-2 border-white/25"
+                        className="hidden md:block absolute -right-24 lg:-right-28 xl:-right-20 top-1/2 -translate-y-1/2 z-20 w-[260px] h-[260px] lg:w-[340px] lg:h-[340px] xl:w-[390px] xl:h-[390px] cursor-pointer"
                     >
-                        <img src={nextHero.imageUrl} alt={nextHero.tab} className="h-full w-full object-cover" />
+                        <img
+                            src={nextHero.cutoutImg}
+                            alt={nextHero.tab}
+                            className="h-full w-full object-contain drop-shadow-[0_32px_36px_rgba(0,0,0,0.5)]"
+                        />
                     </motion.button>
 
-                    {/* Giant White Display Word cleanly ABOVE & BEHIND the Food */}
+                    {/* Giant Soft Condensed Watermark Behind the Real Floating Cutout */}
                     <motion.div
                         style={{ scale: heroWordScale }}
-                        className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-center overflow-hidden select-none lg:pl-44"
+                        className="pointer-events-none absolute inset-x-0 top-[4%] sm:top-[6%] flex items-start justify-center overflow-hidden select-none lg:pl-24 xl:pl-20"
                     >
                         <AnimatePresence mode="wait">
                             <motion.h1
                                 key={activeHero.word}
-                                initial={{ y: 50, opacity: 0, scale: 0.92 }}
-                                animate={{ y: 0, opacity: 0.92, scale: 1 }}
-                                exit={{ y: -50, opacity: 0, scale: 1.06 }}
-                                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                                className="font-display text-[19vw] sm:text-[15vw] lg:text-[200px] xl:text-[235px] leading-[0.84] tracking-tight text-white uppercase whitespace-nowrap"
+                                initial={{ y: 40, opacity: 0, scale: 0.94 }}
+                                animate={{ y: 0, opacity: 0.28, scale: 1 }}
+                                exit={{ y: -40, opacity: 0, scale: 1.05 }}
+                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                className="font-display text-[22vw] sm:text-[17vw] lg:text-[215px] xl:text-[260px] leading-[0.82] tracking-tight text-[#fff1d6] uppercase whitespace-nowrap"
                             >
                                 {activeHero.word}
                             </motion.h1>
                         </AnimatePresence>
                     </motion.div>
 
-                    {/* Sleek Floating Ingredient Tag Pills (Zero Emoji!) */}
-                    <motion.span
-                        style={{ x: garnishX, y: garnishY }}
-                        className="hidden sm:inline-flex pointer-events-none absolute left-[32%] top-[24%] z-20 rounded-full border border-white/35 bg-[#1a120d]/75 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md shadow-xl animate-float-slow select-none"
-                    >
-                        {activeHero.chips[0]}
-                    </motion.span>
-                    <motion.span
-                        style={{ x: garnishXInv, y: garnishYInv }}
-                        className="hidden sm:inline-flex pointer-events-none absolute right-[18%] bottom-[20%] z-20 rounded-full border border-white/35 bg-white/95 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#1a120d] shadow-xl animate-float-reverse select-none"
-                    >
-                        {activeHero.chips[1]}
-                    </motion.span>
-
-                    {/* 3D Floating Sharp Dish Cutout Frame */}
+                    {/* Main Floating Background-Free Dish Cutout with Spices & Real Steam */}
                     <motion.div
                         style={{
                             y: heroFoodScrollY,
+                            x: dishShiftX,
                             rotateX: heroRotateX,
                             rotateY: heroRotateY,
                             transformStyle: 'preserve-3d',
                         }}
-                        className="relative z-10 mt-14 sm:mt-16 lg:ml-44 w-[280px] h-[280px] sm:w-[360px] sm:h-[360px] lg:w-[400px] lg:h-[400px] xl:w-[440px] xl:h-[440px]"
+                        className="relative z-10 mt-6 sm:mt-8 lg:ml-24 xl:ml-16 w-[310px] h-[310px] sm:w-[430px] sm:h-[430px] lg:w-[490px] lg:h-[490px] xl:w-[560px] xl:h-[560px]"
                     >
+                        {/* Warm Ambient Ground Shadow directly beneath the floating vessel */}
+                        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 h-14 w-[58%] rounded-full bg-black/38 blur-2xl" />
+
+                        {/* Soft organic steam wisps for hot dishes */}
+                        {activeHero.hasSteam && (
+                            <div className="pointer-events-none absolute left-1/2 top-[6%] -translate-x-1/2 flex gap-7 z-20">
+                                <span className="h-24 w-7 rounded-full bg-white/30 blur-xl animate-steam" />
+                                <span
+                                    style={{ animationDelay: '1.1s' }}
+                                    className="h-28 w-8 rounded-full bg-white/25 blur-xl animate-steam"
+                                />
+                                <span
+                                    style={{ animationDelay: '2.1s' }}
+                                    className="h-20 w-6 rounded-full bg-white/25 blur-xl animate-steam"
+                                />
+                            </div>
+                        )}
+
                         <AnimatePresence mode="wait">
                             <motion.div
                                 key={activeHero.key}
-                                initial={{ scale: 0.72, rotate: -14, x: 90, opacity: 0 }}
+                                style={{ y: dishShiftY }}
+                                initial={{ scale: 0.78, rotate: -10, x: 80, opacity: 0 }}
                                 animate={{ scale: 1, rotate: 0, x: 0, opacity: 1 }}
-                                exit={{ scale: 0.75, rotate: 12, x: -90, opacity: 0 }}
+                                exit={{ scale: 0.8, rotate: 8, x: -80, opacity: 0 }}
                                 transition={{ type: 'spring', stiffness: 190, damping: 20 }}
-                                className="h-full w-full animate-float-slow"
+                                className="relative h-full w-full animate-float-slow select-none"
                             >
-                                <div className="relative h-full w-full rounded-full p-2 bg-white/15 backdrop-blur-xs shadow-[0_45px_80px_-20px_rgba(0,0,0,0.6)] border-4 border-white/30">
-                                    <img
-                                        src={activeHero.imageUrl}
-                                        alt={activeHero.title}
-                                        className="h-full w-full rounded-full object-cover shadow-inner"
-                                    />
-                                </div>
+                                <img
+                                    src={activeHero.cutoutImg}
+                                    alt={activeHero.title}
+                                    draggable={false}
+                                    className={`h-full w-full object-contain drop-shadow-[0_38px_42px_rgba(24,8,0,0.52)] ${activeHero.cutoutClass}`}
+                                />
                             </motion.div>
                         </AnimatePresence>
                     </motion.div>
+
+                    {/* Mobile dish switcher pills */}
+                    <div className="flex lg:hidden items-center gap-2 absolute top-0 left-1/2 -translate-x-1/2 z-30">
+                        {heroSlides.map((slide, idx) => (
+                            <button
+                                key={slide.key}
+                                type="button"
+                                onClick={() => setActiveHeroIdx(idx)}
+                                className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                                    idx === activeHeroIdx
+                                        ? 'bg-[#1a120d] text-amber-300 shadow-lg'
+                                        : 'bg-white/20 text-white backdrop-blur-xs'
+                                }`}
+                            >
+                                {slide.tab}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                {/* Hero Bottom Row: Hang-Tag Card | Strayfoot < Arrow — Ticket CTA — Arrow > */}
+                {/* Hero Bottom Row: Kraft Hang-Tag | < -- Perforated Ticket CTA -- > | 01 — 03 Progress Bar */}
                 <div className="relative z-20 mx-auto flex w-full max-w-[1680px] flex-col items-center justify-between gap-5 md:flex-row md:items-end">
-                    {/* Bottom-Left Tilted White Hang-Tag */}
+                    {/* Bottom-Left Tilted Kraft Paper Hang-Tag with String */}
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={activeHero.key}
-                            initial={{ opacity: 0, rotate: -10, y: 20 }}
-                            animate={{ opacity: 1, rotate: -3, y: 0 }}
+                            initial={{ opacity: 0, rotate: -9, y: 18 }}
+                            animate={{ opacity: 1, rotate: -4, y: 0 }}
                             exit={{ opacity: 0, rotate: 4, y: 12 }}
                             transition={{ duration: 0.4 }}
-                            className="relative hidden md:block w-64 rounded-2xl bg-white p-4 text-[#1a120d] shadow-2xl"
+                            className="relative hidden md:block w-72 rounded-xl bg-[#efe1c8] px-5 py-3.5 text-[#1a120d] shadow-[0_20px_38px_rgba(0,0,0,0.35)] border border-[#d6c2a0]"
                         >
-                            <span className="absolute -top-2 left-6 h-4 w-4 rounded-full border-2 border-[#1a120d] bg-[#fbf5ea]" />
-                            <div className="flex items-baseline justify-between gap-2">
-                                <span className="font-display text-lg uppercase tracking-tight">
-                                    {activeHero.title}
-                                </span>
-                                <span className="font-extrabold text-sm text-orange-600 shrink-0">
-                                    {formatMoney(activeHero.price, currency)}
-                                </span>
+                            {/* String curving toward left edge */}
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 90 40"
+                                className="pointer-events-none absolute -left-[74px] top-1 w-20 h-10 overflow-visible"
+                            >
+                                <path
+                                    d="M 80 22 Q 42 4 0 28"
+                                    fill="none"
+                                    stroke="#e9d7b7"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                />
+                            </svg>
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-[#a88a5b] bg-[#9c3e0d]" />
+                            <div className="pl-4">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <span className="font-display text-lg uppercase tracking-tight leading-none">
+                                        {activeHero.title} — {formatMoney(activeHero.price, currency)}
+                                    </span>
+                                </div>
+                                <p className="mt-1 line-clamp-1 text-[11px] font-medium text-stone-600">
+                                    {activeHero.description}
+                                </p>
                             </div>
-                            <p className="mt-1 line-clamp-2 text-xs text-stone-500">
-                                {activeHero.description}
-                            </p>
                         </motion.div>
                     </AnimatePresence>
 
-                    {/* Center: Strayfoot-Style < Arrow — Dashed Connector — Ticket CTA — Dashed Connector — Arrow > */}
+                    {/* Center: Strayfoot-Style < Arrow — Dashed Connector — Perforated Ticket CTA — Dashed Connector — Arrow > */}
                     <div className="flex items-center justify-center gap-0 md:mr-auto md:ml-auto">
                         <button
                             type="button"
                             onClick={() => setActiveHeroIdx(prevHeroIdx)}
                             aria-label={`Previous item (${prevHero.tab})`}
-                            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a120d] text-white shadow-xl hover:scale-110 transition-transform cursor-pointer"
+                            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a120d] text-white shadow-xl hover:scale-110 transition-transform cursor-pointer border border-white/10"
                         >
                             <ChevronLeft className="h-5 w-5" />
                         </button>
 
-                        <span className="hidden sm:block w-8 border-t-2 border-dashed border-white/60" />
+                        <span className="hidden sm:block w-10 border-t-2 border-dashed border-amber-100/55" />
 
                         <button
                             type="button"
                             onClick={() => handleQuickAdd(activeHero.dish)}
-                            className="group inline-flex items-center overflow-hidden rounded-2xl bg-[#1a120d] text-white shadow-[0_18px_38px_rgba(0,0,0,0.38)] hover:-translate-y-1 transition-transform cursor-pointer"
+                            className="hero-ticket-btn group inline-flex items-center bg-[#18110c] text-white hover:-translate-y-1 transition-transform cursor-pointer"
                         >
-                            <span className="inline-flex items-center gap-2 px-5 sm:px-6 py-3.5 text-sm font-extrabold">
+                            <span className="inline-flex items-center gap-2.5 pl-6 pr-5 py-3.5 text-sm font-extrabold tracking-wide">
                                 Order {activeHero.tab}
                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </span>
-                            <span className="border-l border-dashed border-white/25 px-4 sm:px-5 py-3.5 text-sm font-extrabold text-amber-300">
+                            <span className="border-l border-dashed border-white/25 pl-4 pr-6 py-3.5 text-sm font-extrabold text-amber-200">
                                 {formatMoney(activeHero.price, currency)}
                             </span>
                         </button>
 
-                        <span className="hidden sm:block w-8 border-t-2 border-dashed border-white/60" />
+                        <span className="hidden sm:block w-10 border-t-2 border-dashed border-amber-100/55" />
 
                         <button
                             type="button"
                             onClick={() => setActiveHeroIdx(nextHeroIdx)}
                             aria-label={`Next item (${nextHero.tab})`}
-                            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a120d] text-white shadow-xl hover:scale-110 transition-transform cursor-pointer"
+                            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a120d] text-white shadow-xl hover:scale-110 transition-transform cursor-pointer border border-white/10"
                         >
                             <ChevronRight className="h-5 w-5" />
                         </button>
                     </div>
 
-                    {/* Right Spacer for Symmetry (No thumbnail images!) */}
-                    <div className="hidden md:flex w-64 items-center justify-end gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-white/85">
-                        <span>{String(activeHeroIdx + 1).padStart(2, '0')}</span>
-                        <span className="h-0.5 w-8 bg-white/60" />
-                        <span>{String(heroSlides.length).padStart(2, '0')}</span>
+                    {/* Right: Minimal 01 — 03 Counter + Thin Animated Progress Bar (No thumbnails!) */}
+                    <div className="hidden md:flex w-72 flex-col items-end gap-2">
+                        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-amber-100/90">
+                            <span>{String(activeHeroIdx + 1).padStart(2, '0')}</span>
+                            <span className="h-px w-5 bg-amber-100/50" />
+                            <span className="text-white/65">{String(heroSlides.length).padStart(2, '0')}</span>
+                        </div>
+                        <div className="h-1 w-40 overflow-hidden rounded-full bg-white/25">
+                            <motion.div
+                                animate={{ width: `${((activeHeroIdx + 1) / heroSlides.length) * 100}%` }}
+                                transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                                className="h-full rounded-full bg-amber-300"
+                            />
+                        </div>
                     </div>
                 </div>
-            </motion.section>
+            </section>
 
             {/* =============== BAND 2: WARM CREAM MENU HEIGHT RULER + ORDER TICKET =============== */}
             <section id="menu" className="relative bg-[#fbf5ea] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 scroll-mt-10">
@@ -747,15 +925,23 @@ export default function HomePage() {
                                                 animate={{
                                                     scale: isActive ? dish.imgScale * 1.05 : dish.imgScale * 0.92,
                                                     y: isActive ? -10 : 0,
-                                                    opacity: isActive ? 1 : 0.72,
+                                                    opacity: isActive ? 1 : 0.78,
                                                 }}
                                                 transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-                                                className="relative z-10 h-52 w-52 overflow-hidden rounded-full border-4 border-white shadow-[0_24px_45px_-14px_rgba(26,18,13,0.38)]"
+                                                className={
+                                                    dish.isCutout
+                                                        ? 'relative z-10 h-56 w-56'
+                                                        : 'relative z-10 h-52 w-52 overflow-hidden rounded-full border-4 border-white bg-[#f3ead9] shadow-[0_24px_45px_-14px_rgba(26,18,13,0.38)]'
+                                                }
                                             >
                                                 <img
                                                     src={dish.imageUrl}
                                                     alt={dish.name}
-                                                    className="h-full w-full object-cover"
+                                                    className={
+                                                        dish.isCutout
+                                                            ? 'h-full w-full object-contain drop-shadow-[0_22px_22px_rgba(26,18,13,0.32)]'
+                                                            : 'h-full w-full object-cover'
+                                                    }
                                                 />
                                             </motion.div>
                                         </div>
@@ -921,17 +1107,21 @@ export default function HomePage() {
                             {trayItems.map((item, idx) => (
                                 <Tilt3DCard key={item.id} maxTilt={11}>
                                     <motion.div
-                                        initial={{ opacity: 0, y: 30, rotate: idx % 2 === 0 ? -3 : 3 }}
-                                        whileInView={{ opacity: 1, y: 0, rotate: idx === 1 ? 2 : -2 }}
-                                        viewport={{ once: true, amount: 0.2 }}
-                                        transition={{ type: 'spring', stiffness: 220, damping: 20, delay: idx * 0.1 }}
+                                        initial={{ opacity: 0.92, y: 18, rotate: idx % 2 === 0 ? -2 : 2 }}
+                                        whileInView={{ opacity: 1, y: 0, rotate: idx === 1 ? 1.5 : -1.5 }}
+                                        viewport={{ once: true, amount: 0.05 }}
+                                        transition={{ type: 'spring', stiffness: 220, damping: 20, delay: idx * 0.08 }}
                                         className="flex flex-col items-center text-center"
                                     >
-                                        <div className="h-48 w-48 overflow-hidden rounded-full border-4 border-white shadow-[0_22px_36px_-12px_rgba(0,0,0,0.35)]">
+                                        <div className="h-48 w-48 overflow-hidden rounded-full border-4 border-white bg-gradient-to-b from-amber-50 to-orange-100/70 shadow-[0_22px_36px_-12px_rgba(0,0,0,0.35)]">
                                             <img
                                                 src={item.imageUrl}
                                                 alt={item.name}
-                                                className="h-full w-full object-cover"
+                                                className={
+                                                    String(item.imageUrl || '').startsWith('/hero-')
+                                                        ? 'h-full w-full object-contain p-2 drop-shadow-md'
+                                                        : 'h-full w-full object-cover'
+                                                }
                                             />
                                         </div>
 
@@ -1391,12 +1581,12 @@ export default function HomePage() {
 
                     <motion.div
                         style={{ y: hungryFoodY }}
-                        className="h-56 w-56 sm:h-72 sm:w-72 overflow-hidden rounded-full border-4 border-white/40 shadow-[0_40px_70px_-20px_rgba(0,0,0,0.55)]"
+                        className="h-64 w-64 sm:h-80 sm:w-80 shrink-0"
                     >
                         <img
-                            src="/hero-food.jpg"
+                            src="/hero-biryani.png"
                             alt="Order now from ScanDine"
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-contain drop-shadow-[0_34px_38px_rgba(24,8,0,0.5)] animate-float-slow"
                         />
                     </motion.div>
 
