@@ -157,9 +157,29 @@ export default function HomePage() {
         switchScope('preview')
     }, [switchScope])
 
-    const [restaurant, setRestaurant] = useState(null)
-    const [categories, setCategories] = useState([])
-    const [tables, setTables] = useState([])
+    const [restaurant, setRestaurant] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('scandine_public_menu_cache_v1') || 'null')?.restaurant || null
+        } catch {
+            return null
+        }
+    })
+    const [categories, setCategories] = useState(() => {
+        try {
+            const c = JSON.parse(localStorage.getItem('scandine_public_menu_cache_v1') || 'null')?.categories
+            return Array.isArray(c) ? c : []
+        } catch {
+            return []
+        }
+    })
+    const [tables, setTables] = useState(() => {
+        try {
+            const t = JSON.parse(localStorage.getItem('scandine_public_menu_cache_v1') || 'null')?.tables
+            return Array.isArray(t) ? t : []
+        } catch {
+            return []
+        }
+    })
     const [activeHeroIdx, setActiveHeroIdx] = useState(0)
     const [selectedRulerIdx, setSelectedRulerIdx] = useState(1)
     const [rulerQty, setRulerQty] = useState(1)
@@ -206,9 +226,24 @@ export default function HomePage() {
         Promise.all([api.pub.getMenu(), api.pub.getTables()])
             .then(([menuRes, tablesRes]) => {
                 if (cancelled) return
+                const nextCategories = Array.isArray(menuRes.categories) ? menuRes.categories : []
+                const nextTables = Array.isArray(tablesRes) ? tablesRes : []
                 setRestaurant(menuRes.restaurant)
-                setCategories(Array.isArray(menuRes.categories) ? menuRes.categories : [])
-                setTables(Array.isArray(tablesRes) ? tablesRes : [])
+                setCategories(nextCategories)
+                setTables(nextTables)
+                try {
+                    localStorage.setItem(
+                        'scandine_public_menu_cache_v1',
+                        JSON.stringify({
+                            restaurant: menuRes.restaurant,
+                            categories: nextCategories,
+                            tables: nextTables,
+                            savedAt: Date.now(),
+                        }),
+                    )
+                } catch {
+                    // ignore quota errors
+                }
             })
             .catch(() => {})
         return () => {

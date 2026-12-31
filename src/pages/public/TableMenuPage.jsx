@@ -35,10 +35,10 @@ export default function TableMenuPage() {
 
     if (loading) {
         return (
-            <div className="min-h-dvh flex items-center justify-center bg-[#14110f] text-amber-200">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="h-9 w-9 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-                    <p className="text-sm font-medium">Opening your table menu...</p>
+            <div className="min-h-dvh flex items-center justify-center bg-[#fbf5ea] px-4 text-[#1a120d]">
+                <div className="flex flex-col items-center gap-3 text-center max-w-sm">
+                    <div className="h-10 w-10 animate-spin rounded-full border-3 border-[#ef7b13] border-t-transparent" />
+                    <p className="font-display text-2xl uppercase">Opening Your Table Menu</p>
                 </div>
             </div>
         )

@@ -28,7 +28,8 @@ const parseResponseJson = async (response) => {
 const apiFetch = async (path, options = {}) => {
     const url = `${BASE_URL}${path}`
     const method = String(options.method || 'GET').toUpperCase()
-    const timeoutMs = method === 'GET' || method === 'HEAD' ? 20000 : 35000
+    // Render free tier cold-starts can take 30-55s after 15 min idle
+    const timeoutMs = method === 'GET' || method === 'HEAD' ? 65000 : 65000
 
     const headers = new Headers(options.headers || getAuthHeaders(options.body !== undefined))
     if (!headers.has('X-Client')) {
