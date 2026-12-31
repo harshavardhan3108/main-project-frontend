@@ -137,6 +137,51 @@
   }
 }
 
+@keyframes steamPlume {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.7);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.58;
+  }
+  70% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: translate3d(18px, -170px, 0) scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes flameFlicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.92;
+  }
+  25% {
+    transform: scaleY(1.16) scaleX(0.95);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(0.88) scaleX(1.06);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scaleY(1.12) scaleX(0.98);
+    opacity: 0.97;
+  }
+}
+
+.animate-steam-plume {
+  animation: steamPlume 3.4s ease-out infinite;
+}
+
+.animate-flame {
+  transform-origin: center bottom;
+  animation: flameFlicker 0.28s ease-in-out infinite;
+}
+
 .animate-float-slow {
   animation: floatSlow 5.5s ease-in-out infinite;
 }
@@ -161,7 +206,7 @@
   body {
     font-family: var(--font-sans);
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

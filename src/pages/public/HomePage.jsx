@@ -21,6 +21,7 @@ import {
     UtensilsCrossed,
     X,
 } from 'lucide-react'
+import BiryaniScrollStory from '../../components/3d/BiryaniScrollStory'
 import BlurReveal from '../../components/3d/BlurReveal'
 import Tilt3DCard from '../../components/3d/Tilt3DCard'
 import VegDot from '../../components/VegDot'
@@ -194,39 +195,6 @@ const DIAL_STAGES = [
     },
 ]
 
-const REVIEWS = [
-    {
-        name: 'Inês & Aarav',
-        role: 'Table T4 · Regulars',
-        order: '2× Dum Biryani · Paneer Tikka · ₹1,037',
-        quoteBefore: 'THE CRUST CRACKS LIKE ',
-        highlight: 'PURE MAGIC.',
-        bg: '#f28713',
-        img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
-        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
-    },
-    {
-        name: 'Rohan Kulkarni',
-        role: 'Friday Crew · Indiranagar',
-        order: 'Paneer Tikka · Mango Cooler · ₹448',
-        quoteBefore: 'SCANNED IN TEN SECONDS, ',
-        highlight: 'ZERO WAITING.',
-        bg: '#d9381e',
-        img: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    },
-    {
-        name: 'Priya & Kabir',
-        role: 'Family Dinner · Rooftop',
-        order: 'Butter Chicken · Dum Biryani · ₹718',
-        quoteBefore: 'ONE CLEAN BILL, ',
-        highlight: 'HOTTEST FOOD EVER.',
-        bg: '#7bc114',
-        img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
-        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80',
-    },
-]
-
 export default function HomePage() {
     const navigate = useNavigate()
     const { count: cartCount, items: cartItems, addItem, switchScope } = useCart()
@@ -264,7 +232,6 @@ export default function HomePage() {
     const [addedToast, setAddedToast] = useState('')
     const [loupeCatIdx, setLoupeCatIdx] = useState(0)
     const [dialIdx, setDialIdx] = useState(2)
-    const [reviewIdx, setReviewIdx] = useState(0)
     const [tablePickerOpen, setTablePickerOpen] = useState(false)
     const [newsletterEmail, setNewsletterEmail] = useState('')
     const [subscribed, setSubscribed] = useState(false)
@@ -426,7 +393,6 @@ export default function HomePage() {
     const activeHero = heroSlides[activeHeroIdx]
     const activeRulerDish = rulerDishes[selectedRulerIdx] || rulerDishes[0]
     const activeDial = DIAL_STAGES[dialIdx]
-    const activeReview = REVIEWS[reviewIdx]
     const lastCartItem = cartItems.length > 0 ? cartItems[cartItems.length - 1] : null
 
     const ACCENT_CYCLE = ['#ef7b13', '#d9381e', '#7bc114', '#b45309', '#be123c']
@@ -478,7 +444,7 @@ export default function HomePage() {
     }
 
     return (
-        <div className="min-h-dvh overflow-x-hidden bg-[#fbf5ea] text-[#1a120d]">
+        <div className="min-h-dvh overflow-x-clip bg-[#fbf5ea] text-[#1a120d]">
             {/* Floating Added Toast */}
             <AnimatePresence>
                 {addedToast && (
@@ -1402,99 +1368,12 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* =============== BAND 5: COLOR-SWEEPING GUEST REVIEWS =============== */}
-            <motion.section
-                animate={{ backgroundColor: activeReview.bg }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="relative overflow-hidden px-5 sm:px-8 lg:px-12 py-24 sm:py-28 text-[#1a120d]"
-            >
-                <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
-                    <div className="lg:col-span-7 space-y-6">
-                        <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#1a120d]/70">
-                            — Overheard At The Table
-                        </p>
-
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={activeReview.name}
-                                initial={{ opacity: 0, x: -30 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 30 }}
-                                transition={{ duration: 0.4 }}
-                                className="space-y-5"
-                            >
-                                <blockquote className="font-display text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.02] text-[#1a120d]">
-                                    &ldquo;{activeReview.quoteBefore}
-                                    <span className="inline-block bg-[#1a120d] px-3 py-0.5 text-white -rotate-1">
-                                        {activeReview.highlight}
-                                    </span>
-                                    &rdquo;
-                                </blockquote>
-
-                                <div className="flex items-center gap-3">
-                                    <img
-                                        src={activeReview.avatar}
-                                        alt={activeReview.name}
-                                        className="h-11 w-11 rounded-full border-2 border-[#1a120d] object-cover"
-                                    />
-                                    <div>
-                                        <p className="text-sm font-extrabold">{activeReview.name}</p>
-                                        <p className="text-xs font-medium text-[#1a120d]/75">
-                                            {activeReview.role} · {activeReview.order}
-                                        </p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
-
-                        {/* Circular Avatar Switchers */}
-                        <div className="flex items-center gap-3 pt-2">
-                            {REVIEWS.map((r, idx) => (
-                                <button
-                                    key={r.name}
-                                    type="button"
-                                    onClick={() => setReviewIdx(idx)}
-                                    className={`h-11 w-11 overflow-hidden rounded-full border-2 transition-all cursor-pointer ${
-                                        idx === reviewIdx
-                                            ? 'border-[#1a120d] scale-115 shadow-lg'
-                                            : 'border-white/60 opacity-70 hover:opacity-100'
-                                    }`}
-                                    aria-label={`Read review from ${r.name}`}
-                                >
-                                    <img src={r.avatar} alt={r.name} className="h-full w-full object-cover" />
-                                </button>
-                            ))}
-                            <button
-                                type="button"
-                                onClick={() => setReviewIdx((i) => (i + 1) % REVIEWS.length)}
-                                className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1a120d] text-white hover:scale-105 transition-transform cursor-pointer"
-                                aria-label="Next review"
-                            >
-                                <ArrowRight className="h-4 w-4" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="lg:col-span-5 flex justify-center">
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={activeReview.name}
-                                initial={{ opacity: 0, rotate: 6, scale: 0.92 }}
-                                animate={{ opacity: 1, rotate: 3, scale: 1 }}
-                                exit={{ opacity: 0, rotate: -6, scale: 0.92 }}
-                                transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-                                className="w-full max-w-md overflow-hidden rounded-[2rem] border-4 border-white shadow-[0_32px_60px_-18px_rgba(0,0,0,0.45)]"
-                            >
-                                <img
-                                    src={activeReview.img}
-                                    alt="Happy diners at ScanDine"
-                                    className="h-80 sm:h-96 w-full object-cover"
-                                />
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </motion.section>
+            {/* =============== BAND 5: SCROLL-PINNED MAKING OF DUM BIRYANI =============== */}
+            <BiryaniScrollStory
+                currency={currency}
+                price={heroSlides[0].price}
+                onOrder={() => handleQuickAdd(heroSlides[0].dish)}
+            />
 
             {/* =============== BAND 6: FIND US + CERAMIC PLAQUE + SCANNABLE QR =============== */}
             <section id="visit" ref={visitSectionRef} className="bg-[#fbf5ea] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 scroll-mt-10">
