@@ -24,7 +24,7 @@ const COOKING_STEPS = [
         num: '02',
         label: 'Clay Handi',
         title: 'SET THE CLAY HANDI.',
-        desc: 'Thick seasoned terracotta holds steady radiant heat from every angle so the rice never scorches at the bottom.',
+        desc: 'Thick seasoned terracotta rests right over the flame, holding steady radiant heat so the rice never scorches.',
         at: 0.17,
     },
     {
@@ -33,7 +33,7 @@ const COOKING_STEPS = [
         label: 'Chicken & Marinade',
         title: 'MARINATED CHICKEN.',
         desc: 'Tender boneless pieces rested overnight in spiced hung curd, ginger-garlic paste, Kashmiri chili, and fresh herbs.',
-        at: 0.29,
+        at: 0.30,
     },
     {
         id: 'aromatics',
@@ -41,7 +41,7 @@ const COOKING_STEPS = [
         label: 'Onions & Tomatoes',
         title: 'BIRISTA & TOMATOES.',
         desc: 'Crisp golden caramelised onions, juicy diced red tomatoes, and fiery green chilies build the rich masala base.',
-        at: 0.42,
+        at: 0.43,
     },
     {
         id: 'spices',
@@ -56,7 +56,7 @@ const COOKING_STEPS = [
         num: '06',
         label: 'Basmati Rice',
         title: 'SAFFRON BASMATI RICE.',
-        desc: 'Fluffy, par-boiled aged long-grain basmati streaked with warm saffron milk seals over the sizzling spice bed.',
+        desc: 'Fluffy aged long-grain basmati streaked with warm saffron settles gently inside the rim to seal the spice bed.',
         at: 0.69,
     },
     {
@@ -79,10 +79,10 @@ const COOKING_STEPS = [
 
 function stepIndexFromProgress(p) {
     if (p < 0.12) return 0
-    if (p < 0.23) return 1
-    if (p < 0.36) return 2
-    if (p < 0.49) return 3
-    if (p < 0.62) return 4
+    if (p < 0.24) return 1
+    if (p < 0.37) return 2
+    if (p < 0.50) return 3
+    if (p < 0.63) return 4
     if (p < 0.75) return 5
     if (p < 0.87) return 6
     return 7
@@ -101,11 +101,10 @@ export default function BiryaniScrollStory({
         offset: ['start start', 'end end'],
     })
 
-    // Smooth spring scroll progress so quick wheel ticks feel fluid & cinematic
     const smooth = useSpring(scrollYProgress, {
-        stiffness: 110,
+        stiffness: 115,
         damping: 26,
-        mass: 0.35,
+        mass: 0.32,
     })
 
     useMotionValueEvent(smooth, 'change', (v) => {
@@ -113,61 +112,59 @@ export default function BiryaniScrollStory({
         setActiveIdx((prev) => (prev === next ? prev : next))
     })
 
-    // Step 1: Gas stove enters + flame lights
+    // Step 1: Gas stove enters + realistic blue flame lights
     const stoveOpacity = useTransform(smooth, [0, 0.055], [0, 1])
-    const stoveY = useTransform(smooth, [0, 0.09], [115, 0])
-    const flameOpacity = useTransform(smooth, [0.05, 0.11, 0.76, 0.83, 0.93], [0, 1, 0.95, 0.45, 0.35])
-    const flameScale = useTransform(smooth, [0.05, 0.12, 0.76, 0.86], [0.25, 1.05, 1, 0.7])
+    const stoveY = useTransform(smooth, [0, 0.09], [110, 0])
+    const flameOpacity = useTransform(smooth, [0.05, 0.11, 0.75, 0.83, 0.94], [0, 1, 0.95, 0.5, 0.38])
+    const flameScale = useTransform(smooth, [0.05, 0.12, 0.75, 0.86], [0.25, 1.08, 1, 0.72])
     const ambientGlow = useTransform(smooth, [0.05, 0.18, 0.8, 0.93], [0.18, 0.45, 0.62, 0.95])
 
-    // Step 2: Empty clay handi drops onto stove grate
+    // Step 2: Shared Handi group (back pot + falling ingredients + front occlusion lip!)
     const handiOpacity = useTransform(smooth, [0.11, 0.16, 0.885, 0.925], [0, 1, 1, 0])
-    const handiY = useTransform(smooth, [0.11, 0.21, 0.225], [-260, 8, 0])
-    const handiScale = useTransform(smooth, [0.11, 0.21], [0.88, 1])
-
-    // Gentle simmer vibration while the lid is closed (dum cooking)
+    const handiY = useTransform(smooth, [0.11, 0.21, 0.228], [-210, 6, 0])
+    const handiScale = useTransform(smooth, [0.11, 0.21], [0.9, 1])
     const dumShakeX = useTransform(smooth, [0.78, 0.80, 0.82, 0.84, 0.86, 0.88], [0, -2.5, 2.5, -2, 2, 0])
 
-    // Step 3: Marinated chicken drops inside handi
-    const chickenOpacity = useTransform(smooth, [0.22, 0.26, 0.69, 0.74], [0, 1, 1, 0.35])
-    const chickenY = useTransform(smooth, [0.22, 0.34], [-360, 22])
-    const chickenRotate = useTransform(smooth, [0.22, 0.34], [-10, 0])
-    const chickenScale = useTransform(smooth, [0.22, 0.34], [0.95, 0.88])
+    // Step 3: Marinated chicken drops straight INTO the clay handi cavity, then tucks inside as aromatics arrive
+    const chickenOpacity = useTransform(smooth, [0.23, 0.265, 0.365, 0.415], [0, 1, 0.95, 0])
+    const chickenY = useTransform(smooth, [0.23, 0.345], ['-120%', '20%'])
+    const chickenRotate = useTransform(smooth, [0.23, 0.35], [-10, 0])
+    const chickenScale = useTransform(smooth, [0.23, 0.35], [0.92, 0.76])
 
-    // Step 4: Fried onions, tomatoes & green chili cascade in
-    const aromaticsOpacity = useTransform(smooth, [0.35, 0.39, 0.70, 0.75], [0, 1, 1, 0.4])
-    const aromaticsY = useTransform(smooth, [0.35, 0.48], [-380, 12])
-    const aromaticsRotate = useTransform(smooth, [0.35, 0.48], [9, -3])
-    const aromaticsScale = useTransform(smooth, [0.35, 0.48], [1.05, 0.86])
+    // Step 4: Fried onions & tomatoes cascade INTO the pot and clear cleanly before spices arrive
+    const aromaticsOpacity = useTransform(smooth, [0.36, 0.395, 0.495, 0.54], [0, 1, 0.92, 0])
+    const aromaticsY = useTransform(smooth, [0.36, 0.49], ['-130%', '22%'])
+    const aromaticsRotate = useTransform(smooth, [0.36, 0.49], [9, -3])
+    const aromaticsScale = useTransform(smooth, [0.36, 0.49], [0.92, 0.74])
 
-    // Step 5: Real whole spices rain down in two staggered streams
-    const spicesOpacity = useTransform(smooth, [0.49, 0.53, 0.64, 0.70], [0, 1, 1, 0.22])
-    const spicesY = useTransform(smooth, [0.49, 0.62], [-380, 32])
-    const spicesRotate = useTransform(smooth, [0.49, 0.62], [-8, 6])
-    const spicesScale = useTransform(smooth, [0.49, 0.62], [1.14, 0.8])
+    // Step 5: Real whole spices rain down in two crisp streams, then settle inside before rice pours
+    const spicesOpacity = useTransform(smooth, [0.49, 0.525, 0.625, 0.665], [0, 1, 0.9, 0])
+    const spicesY = useTransform(smooth, [0.49, 0.62], ['-130%', '28%'])
+    const spicesRotate = useTransform(smooth, [0.49, 0.62], [-8, 5])
+    const spicesScale = useTransform(smooth, [0.49, 0.62], [1.0, 0.72])
 
-    const spicesB_Opacity = useTransform(smooth, [0.51, 0.56, 0.65, 0.71], [0, 0.92, 0.88, 0.12])
-    const spicesB_Y = useTransform(smooth, [0.51, 0.65], [-350, 42])
-    const spicesB_Rotate = useTransform(smooth, [0.51, 0.65], [16, -12])
+    const spicesB_Opacity = useTransform(smooth, [0.51, 0.545, 0.635, 0.67], [0, 0.92, 0.85, 0])
+    const spicesB_Y = useTransform(smooth, [0.51, 0.635], ['-125%', '34%'])
+    const spicesB_Rotate = useTransform(smooth, [0.51, 0.635], [16, -12])
 
-    // Step 6: Saffron basmati rice pours over top
-    const riceOpacity = useTransform(smooth, [0.63, 0.67, 0.885, 0.92], [0, 1, 1, 0])
-    const riceY = useTransform(smooth, [0.63, 0.74], [-330, 0])
-    const riceScale = useTransform(smooth, [0.63, 0.74], [0.9, 1.02])
+    // Step 6: Saffron basmati rice pours cleanly INSIDE the clay rim (NO overhanging leftovers!)
+    const riceOpacity = useTransform(smooth, [0.635, 0.67, 0.885, 0.92], [0, 1, 1, 0])
+    const riceY = useTransform(smooth, [0.635, 0.735], ['-115%', '22%'])
+    const riceScale = useTransform(smooth, [0.635, 0.735], [0.88, 1.0])
 
-    // Step 7: Copper & brass lid drops to close the pot, then Step 8 lifts it high aside!
-    const lidOpacity = useTransform(smooth, [0.745, 0.775, 0.935, 0.99], [0, 1, 1, 0.25])
-    const lidY = useTransform(smooth, [0.745, 0.815, 0.875, 0.965], [-310, 0, 0, -185])
-    const lidX = useTransform(smooth, [0.875, 0.965], [0, 105])
-    const lidRotate = useTransform(smooth, [0.745, 0.815, 0.875, 0.965], [4, 0, 0, -18])
+    // Step 7: Hammered copper & brass lid closes flush onto clay rim, Step 8 lifts high aside
+    const lidOpacity = useTransform(smooth, [0.745, 0.775, 0.935, 0.99], [0, 1, 1, 0.15])
+    const lidY = useTransform(smooth, [0.745, 0.81, 0.875, 0.965], ['-160%', '0%', '0%', '-125%'])
+    const lidX = useTransform(smooth, [0.875, 0.965], ['0%', '34%'])
+    const lidRotate = useTransform(smooth, [0.745, 0.81, 0.875, 0.965], [4, 0, 0, -16])
 
-    // Rim steam leaking during dum (Step 7)
-    const dumRimSteamOpacity = useTransform(smooth, [0.80, 0.84, 0.88, 0.91], [0, 0.8, 0.8, 0])
+    // Escaping rim steam during dum (Step 7)
+    const dumRimSteamOpacity = useTransform(smooth, [0.80, 0.835, 0.88, 0.91], [0, 0.85, 0.85, 0])
 
-    // Step 8: Finished steaming Hyderabadi Dum Biryani reveal!
+    // Step 8: Finished Hyderabadi Dum Biryani reveal + billowing hot steam
     const revealOpacity = useTransform(smooth, [0.875, 0.925], [0, 1])
     const revealScale = useTransform(smooth, [0.875, 0.945], [0.94, 1.06])
-    const revealY = useTransform(smooth, [0.875, 0.95], [14, -8])
+    const revealY = useTransform(smooth, [0.875, 0.95], [14, -6])
     const steamOpacity = useTransform(smooth, [0.88, 0.935], [0, 1])
 
     const progressWidth = useTransform(smooth, [0, 1], ['6%', '100%'])
@@ -192,13 +189,13 @@ export default function BiryaniScrollStory({
             aria-label="How our Hyderabadi Dum Biryani is made"
             className="relative h-[540vh] w-full bg-[#140a05] text-white"
         >
-            {/* Pinned Full-Viewport Stage — stays locked while user scrolls through steps 1 → 8 */}
+            {/* Pinned Full-Viewport Stage */}
             <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden px-5 sm:px-8 lg:px-12 pb-6 pt-22 sm:pt-24">
                 {/* Ambient Live Kitchen Fire & Saffron Glow */}
                 <motion.div
                     style={{ opacity: ambientGlow }}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_54%_56%,rgba(235,102,18,0.42),rgba(130,36,8,0.18)_42%,transparent_72%)]"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_54%_58%,rgba(235,102,18,0.42),rgba(130,36,8,0.18)_42%,transparent_72%)]"
                 />
                 {/* Dark Kitchen Countertop Horizon */}
                 <div
@@ -244,7 +241,6 @@ export default function BiryaniScrollStory({
                             </AnimatePresence>
                         </div>
 
-                        {/* Smooth scroll progress bar */}
                         <div className="mx-auto lg:mx-0 h-1.5 w-full max-w-[260px] overflow-hidden rounded-full bg-white/10">
                             <motion.div
                                 style={{ width: progressWidth }}
@@ -252,7 +248,6 @@ export default function BiryaniScrollStory({
                             />
                         </div>
 
-                        {/* Appears prominently once the lid opens! */}
                         <AnimatePresence>
                             {activeIdx === 7 && onOrder && (
                                 <motion.div
@@ -274,7 +269,7 @@ export default function BiryaniScrollStory({
                         </AnimatePresence>
                     </div>
 
-                    {/* CENTER: Live Layered Cooking Stage */}
+                    {/* CENTER: Pixel-Locked Layered Cooking Stage */}
                     <div className="lg:col-span-6 flex items-center justify-center">
                         <div className="relative h-[340px] w-[300px] sm:h-[470px] sm:w-[430px] lg:h-[540px] lg:w-[500px] select-none">
                             {/* Ground shadow under stove */}
@@ -296,126 +291,145 @@ export default function BiryaniScrollStory({
                             <motion.div
                                 style={{ opacity: flameOpacity, scale: flameScale }}
                                 aria-hidden="true"
-                                className="pointer-events-none absolute bottom-[22.5%] left-1/2 -translate-x-1/2 z-[15] flex items-end justify-center w-[28%] h-[11%]"
+                                className="pointer-events-none absolute bottom-[22%] left-1/2 -translate-x-1/2 z-[15] flex items-end justify-center w-[30%] h-[11%]"
                             >
-                                <div className="animate-flame absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(220,248,255,0.95)_0%,rgba(56,189,248,0.88)_38%,rgba(37,99,235,0.52)_68%,transparent_88%)] blur-[3px]" />
+                                <div className="animate-flame absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_50%_70%,rgba(220,248,255,0.95)_0%,rgba(56,189,248,0.88)_40%,rgba(37,99,235,0.52)_70%,transparent_90%)] blur-[3px]" />
                                 <div className="animate-flame absolute bottom-0 h-[65%] w-[85%] rounded-full bg-[radial-gradient(ellipse_at_50%_80%,rgba(255,237,190,0.9)_0%,rgba(251,146,60,0.55)_52%,transparent_85%)] blur-[5px]" />
                             </motion.div>
 
-                            {/* INGREDIENTS FALLING INSIDE THE HANDI (masked to rim mouth!) */}
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-[15%] bottom-[38%] top-[-14%] z-[25] overflow-hidden rounded-b-[48%]"
-                            >
-                                {/* STEP 3: Marinated Chicken */}
-                                <motion.img
-                                    src="/biryani-chicken.png"
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        opacity: chickenOpacity,
-                                        y: chickenY,
-                                        rotate: chickenRotate,
-                                        scale: chickenScale,
-                                    }}
-                                    className="mx-auto absolute inset-x-0 bottom-[6%] w-[68%] object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.55)]"
-                                />
-
-                                {/* STEP 4: Crispy Fried Onions, Tomatoes & Green Chili */}
-                                <motion.img
-                                    src="/biryani-aromatics.png"
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        opacity: aromaticsOpacity,
-                                        y: aromaticsY,
-                                        rotate: aromaticsRotate,
-                                        scale: aromaticsScale,
-                                    }}
-                                    className="mx-auto absolute inset-x-0 bottom-[8%] w-[66%] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.5)]"
-                                />
-
-                                {/* STEP 5: Whole Spices Stream A (Star Anise, Cardamom, Cinnamon, Mint, Saffron) */}
-                                <motion.img
-                                    src="/biryani-spices.png"
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        opacity: spicesOpacity,
-                                        y: spicesY,
-                                        rotate: spicesRotate,
-                                        scale: spicesScale,
-                                    }}
-                                    className="mx-auto absolute inset-x-0 bottom-[10%] w-[64%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]"
-                                />
-
-                                {/* STEP 5B: Staggered Secondary Spice Shower for rich depth */}
-                                <motion.img
-                                    src="/biryani-spices.png"
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        opacity: spicesB_Opacity,
-                                        y: spicesB_Y,
-                                        rotate: spicesB_Rotate,
-                                    }}
-                                    className="mx-auto absolute left-[18%] bottom-[14%] w-[52%] object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.4)]"
-                                />
-
-                                {/* STEP 6: Fluffy Saffron Basmati Rice Mound */}
-                                <motion.img
-                                    src="/biryani-rice.png"
-                                    alt=""
-                                    draggable={false}
-                                    style={{
-                                        opacity: riceOpacity,
-                                        y: riceY,
-                                        scale: riceScale,
-                                    }}
-                                    className="mx-auto absolute inset-x-0 bottom-[1%] w-[86%] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)]"
-                                />
-                            </div>
-
-                            {/* STEP 2: Empty Traditional Clay Handi */}
-                            <motion.img
-                                src="/biryani-handi-empty.png"
-                                alt="Traditional empty clay biryani handi"
-                                draggable={false}
+                            {/* SHARED PIXEL-LOCKED HANDI SANDWICH (Back Pot -> Ingredients -> Front Rim Mask!) */}
+                            <motion.div
                                 style={{
                                     opacity: handiOpacity,
                                     y: handiY,
                                     x: dumShakeX,
                                     scale: handiScale,
                                 }}
-                                className="pointer-events-none absolute bottom-[18.5%] left-1/2 -translate-x-1/2 z-[20] w-[66%] object-contain drop-shadow-[0_26px_32px_rgba(0,0,0,0.68)]"
-                            />
-
-                            {/* Subtle leaking rim steam during slow dum (Step 7) */}
-                            <motion.div
-                                style={{ opacity: dumRimSteamOpacity }}
-                                aria-hidden="true"
-                                className="pointer-events-none absolute bottom-[47%] left-1/2 -translate-x-1/2 z-[32] flex gap-16"
+                                className="pointer-events-none absolute bottom-[15.5%] left-1/2 -translate-x-1/2 z-[20] w-[66%] aspect-[700/612]"
                             >
-                                <span className="h-14 w-10 rounded-full bg-white/35 blur-xl animate-steam-plume" />
-                                <span
-                                    style={{ animationDelay: '0.9s' }}
-                                    className="h-16 w-10 rounded-full bg-amber-100/30 blur-xl animate-steam-plume"
+                                {/* Layer A: Full Empty Clay Handi (dark cavity behind ingredients) */}
+                                <img
+                                    src="/biryani-handi-empty.png"
+                                    alt="Traditional empty clay biryani handi"
+                                    draggable={false}
+                                    className="h-full w-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.68)]"
                                 />
+
+                                {/* Layer B: Falling Ingredients — physically go BEHIND the real front clay lip! */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center"
+                                >
+                                    {/* Step 3: Marinated Chicken */}
+                                    <motion.img
+                                        src="/biryani-chicken.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            opacity: chickenOpacity,
+                                            y: chickenY,
+                                            rotate: chickenRotate,
+                                            scale: chickenScale,
+                                        }}
+                                        className="absolute top-[2%] w-[64%] object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)]"
+                                    />
+
+                                    {/* Step 4: Fried Onions, Tomatoes & Green Chili */}
+                                    <motion.img
+                                        src="/biryani-aromatics.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            opacity: aromaticsOpacity,
+                                            y: aromaticsY,
+                                            rotate: aromaticsRotate,
+                                            scale: aromaticsScale,
+                                        }}
+                                        className="absolute top-[2%] w-[60%] object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.5)]"
+                                    />
+
+                                    {/* Step 5A: Whole Spices Rain */}
+                                    <motion.img
+                                        src="/biryani-spices.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            opacity: spicesOpacity,
+                                            y: spicesY,
+                                            rotate: spicesRotate,
+                                            scale: spicesScale,
+                                        }}
+                                        className="absolute top-[0%] w-[60%] object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]"
+                                    />
+
+                                    {/* Step 5B: Staggered Secondary Spice Shower */}
+                                    <motion.img
+                                        src="/biryani-spices.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            opacity: spicesB_Opacity,
+                                            y: spicesB_Y,
+                                            rotate: spicesB_Rotate,
+                                        }}
+                                        className="absolute top-[4%] left-[22%] w-[46%] object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.4)]"
+                                    />
+
+                                    {/* Step 6: Fluffy Saffron Basmati Rice Mound nestled inside the clay rim */}
+                                    <motion.img
+                                        src="/biryani-rice.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            opacity: riceOpacity,
+                                            y: riceY,
+                                            scale: riceScale,
+                                        }}
+                                        className="absolute top-[4%] w-[78%] object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.4)]"
+                                    />
+                                </div>
+
+                                {/* Layer C: Exact Sliced Front Rim & Belly Occlusion Mask — sits IN FRONT of ingredients! */}
+                                <img
+                                    src="/biryani-handi-front.png"
+                                    alt=""
+                                    draggable={false}
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-20 h-full w-full object-contain"
+                                />
+
+                                {/* Subtle leaking rim steam during slow dum (Step 7) */}
+                                <motion.div
+                                    style={{ opacity: dumRimSteamOpacity }}
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 z-25 flex gap-16"
+                                >
+                                    <span className="h-14 w-10 rounded-full bg-white/35 blur-xl animate-steam-plume" />
+                                    <span
+                                        style={{ animationDelay: '0.9s' }}
+                                        className="h-16 w-10 rounded-full bg-amber-100/30 blur-xl animate-steam-plume"
+                                    />
+                                </motion.div>
                             </motion.div>
 
-                            {/* STEP 7 & 8: Hammered Copper & Brass Lid (drops to close, then lifts high to reveal!) */}
-                            <motion.img
-                                src="/biryani-lid.png"
-                                alt="Hammered copper biryani handi lid"
-                                draggable={false}
-                                style={{
-                                    opacity: lidOpacity,
-                                    y: lidY,
-                                    x: lidX,
-                                    rotate: lidRotate,
-                                }}
-                                className="pointer-events-none absolute bottom-[42%] left-1/2 -translate-x-1/2 z-[36] w-[66%] object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.62)]"
-                            />
+                            {/* Step 7 & 8: Hammered Copper & Brass Lid — sibling frame so it stays crisp while lifting off the finished biryani! */}
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute bottom-[15.5%] left-1/2 -translate-x-1/2 z-[38] w-[66%] aspect-[700/612]"
+                            >
+                                <motion.img
+                                    src="/biryani-lid.png"
+                                    alt="Hammered copper biryani handi lid"
+                                    draggable={false}
+                                    style={{
+                                        opacity: lidOpacity,
+                                        y: lidY,
+                                        x: lidX,
+                                        rotate: lidRotate,
+                                    }}
+                                    className="absolute -top-[21%] left-1/2 -translate-x-1/2 w-[98%] object-contain drop-shadow-[0_22px_26px_rgba(0,0,0,0.62)]"
+                                />
+                            </div>
 
                             {/* STEP 8: Finished Hyderabadi Dum Biryani Reveal */}
                             <motion.img
@@ -427,14 +441,14 @@ export default function BiryaniScrollStory({
                                     scale: revealScale,
                                     y: revealY,
                                 }}
-                                className="pointer-events-none absolute bottom-[14%] left-1/2 -translate-x-1/2 z-[30] w-[78%] object-contain drop-shadow-[0_32px_40px_rgba(255,130,30,0.28)]"
+                                className="pointer-events-none absolute bottom-[12%] left-1/2 -translate-x-1/2 z-[30] w-[78%] object-contain drop-shadow-[0_32px_40px_rgba(255,130,30,0.28)]"
                             />
 
                             {/* STEP 8: Billowing Multi-Layer Hot Steam Plumes */}
                             <motion.div
                                 style={{ opacity: steamOpacity }}
                                 aria-hidden="true"
-                                className="pointer-events-none absolute bottom-[48%] left-1/2 -translate-x-1/2 z-[34] flex items-end justify-center gap-4 w-[58%]"
+                                className="pointer-events-none absolute bottom-[45%] left-1/2 -translate-x-1/2 z-[34] flex items-end justify-center gap-4 w-[58%]"
                             >
                                 <span className="h-24 w-16 rounded-full bg-white/40 blur-2xl animate-steam-plume" />
                                 <span
