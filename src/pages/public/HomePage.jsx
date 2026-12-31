@@ -22,7 +22,6 @@ import {
     X,
 } from 'lucide-react'
 import BlurReveal from '../../components/3d/BlurReveal'
-import LookCloserLoupe from '../../components/3d/LookCloserLoupe'
 import Tilt3DCard from '../../components/3d/Tilt3DCard'
 import VegDot from '../../components/VegDot'
 import { formatMoney, resolveImageUrl } from '../../constants'
@@ -1152,18 +1151,37 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* =============== BAND 3.5: STRAYFOOT "LOOK CLOSER" LOUPE + OUTLINE ACCORDION =============== */}
+            {/* =============== BAND 3.5: KITCHEN SPOTLIGHT + OUTLINE ACCORDION =============== */}
             {activeLoupe && (
                 <section className="studio-dots relative overflow-hidden bg-[#f4f1ea] px-5 sm:px-8 lg:px-12 py-24 sm:py-28">
                     <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-14 lg:grid-cols-12">
-                        {/* Left: Draggable Brass Magnifier Loupe over Live Dish Photo */}
+                        {/* Left: Clean Dish Photo Card (No Magnifier Lens) */}
                         <BlurReveal className="lg:col-span-6">
-                            <LookCloserLoupe
-                                imageUrl={activeLoupe.dish.imageUrl}
-                                alt={activeLoupe.dish.name}
-                                label={activeLoupe.dish.name}
-                                accent={activeLoupe.accent}
-                            />
+                            <Tilt3DCard maxTilt={8} className="relative mx-auto aspect-square w-full max-w-[460px]">
+                                <motion.div
+                                    animate={{ backgroundColor: activeLoupe.accent }}
+                                    transition={{ duration: 0.6 }}
+                                    className="pointer-events-none absolute inset-10 rounded-full opacity-25 blur-3xl"
+                                />
+                                <div className="relative h-full w-full overflow-hidden rounded-[2.25rem] border-4 border-white shadow-[0_36px_70px_-24px_rgba(26,18,13,0.38)] bg-stone-100">
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={activeLoupe.dish.id}
+                                            src={activeLoupe.dish.imageUrl}
+                                            alt={activeLoupe.dish.name}
+                                            initial={{ opacity: 0, scale: 1.05 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.97 }}
+                                            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </AnimatePresence>
+                                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 to-transparent" />
+                                    <div className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-[#1a120d]/88 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
+                                        {activeLoupe.dish.name}
+                                    </div>
+                                </div>
+                            </Tilt3DCard>
                         </BlurReveal>
 
                         {/* Right: Hollow-Outline Interactive Category Accordion */}
